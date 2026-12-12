@@ -134,6 +134,11 @@ export function Shell({ children }: { children: ReactNode }) {
             <ProgressPill />
           </div>
         </header>
+        <nav aria-label="Accesos rápidos" className="flex flex-wrap items-center justify-center gap-1 border-b border-border/70 px-2 py-1 sm:gap-3 lg:justify-start lg:px-8">
+          <Link to="/" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-primary hover:bg-muted">Inicio / Guía</Link>
+          <a href="/guia/control#agenda" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-primary hover:bg-muted">Mi agenda</a>
+          <a href="/guia/control#bitacora" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-primary hover:bg-muted">Mis notas</a>
+        </nav>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-border px-6 py-6 text-center text-xs leading-relaxed text-muted-foreground sm:px-10">
           Información general y de orientación humana. Requisitos, tiempos y costos pueden variar; confirma siempre con la institución correspondiente.

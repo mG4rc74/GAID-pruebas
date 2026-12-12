@@ -44,6 +44,18 @@ function Home() {
         <img src={hands} alt="Manos organizando una libreta y una carpeta de documentos" width={1280} height={896} className="animate-rise w-full [animation-delay:150ms]" />
       </section>
 
+      <section aria-label="Herramientas personales" className="relative mx-auto max-w-6xl px-5 pb-8 sm:px-10">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <a href="/guia/control#agenda" className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
+            <h2 className="text-xl font-semibold text-primary">Mi agenda</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Calendario, citas y próximos pasos.</p>
+          </a>
+          <a href="/guia/control#bitacora" className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
+            <h2 className="text-xl font-semibold text-primary">Mis notas</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Folios, respuestas e historial de tus gestiones.</p>
+          </a>
+        </div>
+      </section>
       <section className="relative mx-auto max-w-6xl px-5 pb-20 sm:px-10">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="text-3xl font-semibold text-primary sm:text-4xl">Los 15 apartados</h2>

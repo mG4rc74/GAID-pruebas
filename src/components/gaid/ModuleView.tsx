@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CircleAlert, FileStack, Footprints, HelpC
 import { GUIDE, moduleDone, toggleCheck, useProgress, type Module } from "@/lib/guide";
 import { MODULE_ICONS } from "./icons";
 import { Bitacora } from "./Bitacora";
+import { Agenda } from "./Agenda";
 import { Timeline } from "./Timeline";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
@@ -205,7 +206,15 @@ export function ModuleView({ m }: { m: Module }) {
           </section>
         )}
 
-        {m.hasBitacora && <Bitacora />}
+        {m.hasBitacora && <><Agenda /><Bitacora /></>}
+        {!m.hasBitacora && !["glosario", "resumen", "fuentes"].includes(m.id) && (
+          <details className="paper-card mt-6 p-5 sm:p-8">
+            <summary className="cursor-pointer text-xl font-semibold text-primary">Mi organización personal · citas y notas</summary>
+            <p className="mt-3 text-sm text-muted-foreground">Registra actividades y notas relacionadas con este apartado. También aparecerán en Seguimiento.</p>
+            <Agenda tramite={m.title} />
+            <Bitacora tramite={m.title} />
+          </details>
+        )}
 
         <nav className="mt-12 grid gap-4 sm:grid-cols-2">
           {prev ? (
