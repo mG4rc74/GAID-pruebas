@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Check } from "lucide-react";
 import { GUIDE } from "@/lib/guide";
 
-type Event = { id: string; title: string; date: string; time: string; tramite: string; institution: string; notes: string; done: boolean };
-const KEY = "gaid-agenda-v1";
+export type Event = { id: string; title: string; date: string; time: string; tramite: string; institution: string; notes: string; done: boolean };
+export const AGENDA_KEY = "gaid-agenda-v1";
+const KEY = AGENDA_KEY;
 const field = "min-h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-moss/50";
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted";
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground";
 const dateKey = (d: Date) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
-const today = () => dateKey(new Date());
+export const today = () => dateKey(new Date());
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && dateKey(new Date(s+"T12:00:00")) === s;
-const pretty = (s: string) => new Date(s+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"});
+export const pretty = (s: string) => new Date(s+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"});
 const blank = (date: string, tramite = ""): Event => ({id:"",title:"",date,time:"",tramite,institution:"",notes:"",done:false});
 const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)+Math.random().toString(36).slice(2);
 const usable = (v: unknown): v is Event => {
@@ -18,6 +19,13 @@ const usable = (v: unknown): v is Event => {
   const x = v as Event;
   return ["id","title","date","time","tramite","institution","notes"].every(k => typeof x[k as keyof Event] === "string") && validDate(x.date) && typeof x.done === "boolean";
 };
+
+// Read the same local records from Agenda and the home dashboard.
+export function readAgenda(): Event[] {
+  const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+  if (!Array.isArray(data) || !data.every(usable) || new Set(data.map(x=>x.id)).size !== data.length) throw new Error("invalid");
+  return data;
+}
 
 export function Agenda({ tramite = "" }: { tramite?: string }) {
   const [rows, setRows] = useState<Event[]>([]);
@@ -29,9 +37,7 @@ export function Agenda({ tramite = "" }: { tramite?: string }) {
   useEffect(() => {
     const d = today(); setSelected(d); setMonth(d.slice(0,7));
     try {
-      const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-      if (!Array.isArray(data) || !data.every(usable) || new Set(data.map(x=>x.id)).size !== data.length) throw new Error("invalid");
-      setRows(data); setReady(true);
+      setRows(readAgenda()); setReady(true);
     } catch { setError("No fue posible leer la agenda local. No se sobrescribirán los datos."); }
   }, []);
   const save = (next: Event[]) => {
