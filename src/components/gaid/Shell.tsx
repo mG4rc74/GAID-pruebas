@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Home, Menu, NotebookPen, Search, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { BookOpen, CalendarDays, Home, Menu, NotebookPen, Search } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { GUIDE, moduleDone, overallPct, searchGuide, useProgress } from "@/lib/guide";
 import { MODULE_ICONS } from "./icons";
 import { cn } from "@/lib/utils";
@@ -100,93 +100,68 @@ export function ProgressPill() {
   );
 }
 
-function MobileNav({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+function PrimaryNav({ mobile = false }: { mobile?: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const hash = useRouterState({ select: (s) => s.location.hash.replace(/^#/, "") });
-  const tab = path === "/guia/control" && hash === "agenda" ? "agenda"
-    : path === "/guia/control" && hash === "bitacora" ? "bitacora"
-    : path.startsWith("/guia/") || (path === "/" && hash === "apartados") ? "guia"
-    : "inicio";
-  const item = (active: boolean) => cn(
-    "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 text-[11px] font-medium leading-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss",
-    active ? "bg-accent text-primary font-semibold" : "text-muted-foreground hover:bg-muted hover:text-primary",
+  const tab = path === "/" ? "inicio" : path === "/guia/agenda" ? "agenda"
+    : path === "/guia/bitacora" ? "bitacora"
+    : ["/guia/mas", "/guia/control", "/guia/glosario", "/guia/resumen", "/guia/fuentes"].includes(path) ? "mas"
+    : "indice";
+  const items = [
+    { id: "inicio", label: "Inicio", Icon: Home },
+    { id: "indice", label: "Guía", Icon: BookOpen },
+    { id: "agenda", label: "Agenda", Icon: CalendarDays },
+    { id: "bitacora", label: "Bitácora", Icon: NotebookPen },
+    { id: "mas", label: "Más", Icon: Menu },
+  ];
+  const item = (id: string) => cn(
+    "min-w-0 rounded-xl font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss",
+    mobile ? "flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-1 text-[11px] leading-tight" : "flex min-h-12 items-center gap-3 px-3 py-2 text-[15px]",
+    tab === id ? "bg-accent text-primary font-semibold" : "text-muted-foreground hover:bg-muted hover:text-primary",
   );
   return (
-    <nav aria-label="Navegación principal móvil" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card shadow-[0_-4px_24px_rgba(0,0,0,0.06)] lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
-      <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
-        <Link to="/" hash="" activeOptions={{ exact: true, includeHash: true }} className={item(tab === "inicio" && !open)}>
-          <Home className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" /><span>Inicio</span>
-        </Link>
-        <Link to="/" hash="apartados" activeOptions={{ exact: true, includeHash: true }} className={item(tab === "guia" && !open)}>
-          <BookOpen className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" /><span>Guía</span>
-        </Link>
-        <Link to="/guia/$id" params={{ id: "control" }} hash="agenda" activeOptions={{ exact: true, includeHash: true }} className={item(tab === "agenda" && !open)}>
-          <CalendarDays className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" /><span>Agenda</span>
-        </Link>
-        <Link to="/guia/$id" params={{ id: "control" }} hash="bitacora" activeOptions={{ exact: true, includeHash: true }} className={item(tab === "bitacora" && !open)}>
-          <NotebookPen className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" /><span>Bitácora</span>
-        </Link>
-        <button type="button" aria-label="Más opciones e índice de trámites" aria-expanded={open} onClick={onOpen} className={item(open)}>
-          <Menu className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" /><span>Más</span>
-        </button>
+    <nav aria-label={mobile ? "Navegación principal móvil" : "Navegación principal"} className={mobile ? "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card shadow-[0_-4px_24px_rgba(0,0,0,0.06)] lg:hidden" : "px-3 pb-4"} style={mobile ? {paddingBottom:"env(safe-area-inset-bottom, 0px)"} : undefined}>
+      <div className={mobile ? "mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2" : "grid gap-1"}>
+        {items.map(({id,label,Icon}) => {
+          const content = <><Icon className={mobile ? "h-6 w-6" : "h-5 w-5 shrink-0"} strokeWidth={1.7} aria-hidden="true"/><span>{label}</span></>;
+          return id === "inicio" ? <Link key={id} to="/" className={item(id)}>{content}</Link>
+            : <Link key={id} to="/guia/$id" params={{id}} search={{}} className={item(id)}>{content}</Link>;
+        })}
       </div>
     </nav>
   );
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const showGuideNav = path.startsWith("/guia/") && !["/guia/agenda","/guia/bitacora","/guia/mas"].includes(path);
   return (
     <div className="flex min-h-screen w-full">
       <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <Brand />
-        <Nav />
+        <PrimaryNav />
+        {showGuideNav && <>
+          <p className="border-t border-sidebar-border px-6 pb-2 pt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Apartados de la guía</p>
+          <Nav />
+        </>}
       </aside>
-
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button aria-label="Cerrar menú" className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar shadow-lift animate-in slide-in-from-left duration-300">
-            <button aria-label="Cerrar" onClick={() => setOpen(false)} className="absolute right-4 top-6 rounded-full p-2 hover:bg-sidebar-accent">
-              <X className="h-5 w-5" />
-            </button>
-            <Brand onNavigate={() => setOpen(false)} />
-            <Nav onNavigate={() => setOpen(false)} />
-          </aside>
-        </div>
-      )}
-
       <div className="flex min-w-0 flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
-        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
+        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-8 lg:flex-nowrap">
-            <Link to="/" hash="" className="order-1 flex min-w-0 items-baseline gap-2 lg:hidden">
+            <Link to="/" className="order-1 flex min-w-0 items-baseline gap-2 lg:hidden">
               <span className="font-display text-2xl font-semibold tracking-tight text-primary">GAID</span>
               <span className="hidden font-display text-xs italic text-muted-foreground sm:inline">Contigo en cada paso</span>
             </Link>
-            <div className="order-3 w-full min-w-0 lg:order-none lg:w-auto lg:flex-1">
-              <SearchBox />
-            </div>
+            <div className="order-3 w-full min-w-0 lg:order-none lg:w-auto lg:flex-1"><SearchBox /></div>
             <div className="order-2 ml-auto lg:order-none"><ProgressPill /></div>
           </div>
         </header>
-        <nav aria-label="Accesos rápidos" className="hidden flex-wrap items-center gap-3 border-b border-border/70 px-8 py-1 lg:flex">
-          <Link to="/" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-primary hover:bg-muted">Inicio / Guía</Link>
-          <a href="/guia/control#agenda" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-primary hover:bg-muted">Mi agenda</a>
-          <a href="/guia/control#bitacora" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-primary hover:bg-muted">Mis notas</a>
-        </nav>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-border px-6 py-6 text-center text-xs leading-relaxed text-muted-foreground sm:px-10">
           Información general y de orientación humana. Requisitos, tiempos y costos pueden variar; confirma siempre con la institución correspondiente.
           <span className="mt-1 block font-display italic text-primary">GAID · Contigo en cada paso.</span>
         </footer>
       </div>
-      <MobileNav open={open} onOpen={() => setOpen(true)} />
+      <PrimaryNav mobile />
     </div>
   );
 }
