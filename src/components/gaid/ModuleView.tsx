@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CircleAlert, FileStack, Footprints, HelpCircle, Lightbulb } from "lucide-react";
 import { GUIDE, moduleDone, toggleCheck, useProgress, type Module } from "@/lib/guide";
 import { MODULE_ICONS } from "./icons";
-import { Bitacora } from "./Bitacora";
-import { Agenda } from "./Agenda";
 import { Timeline } from "./Timeline";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
@@ -67,7 +65,7 @@ export function ModuleView({ m }: { m: Module }) {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-wash" />
       <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-10 sm:pt-14">
         <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-primary">La guía</Link>
+          <Link to="/guia/$id" params={{id:"indice"}} search={{}} className="hover:text-primary">La guía</Link>
           <span>›</span>
           <span className="text-primary">{m.navTitle}</span>
           <span className="ml-auto">Etapa {idx + 1} de {GUIDE.length}</span>
@@ -206,14 +204,15 @@ export function ModuleView({ m }: { m: Module }) {
           </section>
         )}
 
-        {m.hasBitacora && <><Agenda /><Bitacora /></>}
-        {!m.hasBitacora && !["glosario", "resumen", "fuentes"].includes(m.id) && (
-          <details className="paper-card mt-6 p-5 sm:p-8">
-            <summary className="cursor-pointer text-xl font-semibold text-primary">Mi organización personal · citas y notas</summary>
-            <p className="mt-3 text-sm text-muted-foreground">Registra actividades y notas relacionadas con este apartado. También aparecerán en Seguimiento.</p>
-            <Agenda tramite={m.title} />
-            <Bitacora tramite={m.title} />
-          </details>
+        {![ "glosario", "resumen", "fuentes" ].includes(m.id) && (
+          <section className="paper-card mt-6 p-5 sm:p-8">
+            <h2 className="text-xl font-semibold text-primary">Mi organización personal</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Consulta o registra tus citas y notas en sus pantallas independientes.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link to="/guia/$id" params={{id:"agenda"}} search={m.hasBitacora ? {} : {tramite:m.id}} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-primary">Ir a mi agenda <ArrowRight className="h-4 w-4"/></Link>
+              <Link to="/guia/$id" params={{id:"bitacora"}} search={m.hasBitacora ? {} : {tramite:m.id}} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-primary">Ir a mi bitácora <ArrowRight className="h-4 w-4"/></Link>
+            </div>
+          </section>
         )}
 
         <nav className="mt-12 grid gap-4 sm:grid-cols-2">
