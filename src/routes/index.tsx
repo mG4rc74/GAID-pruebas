@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, NotebookPen } from "lucide-react";
 import hands from "@/assets/gaid-hands.png";
-import { GUIDE, moduleDone, useProgress } from "@/lib/guide";
-import { MODULE_ICONS } from "@/components/gaid/icons";
+import { overallPct, useProgress } from "@/lib/guide";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,7 +18,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const p = useProgress();
+  const pct = overallPct(useProgress());
   return (
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-wash" />
@@ -36,8 +35,8 @@ function Home() {
             <Link to="/guia/$id" params={{ id: "ruta" }} className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-medium text-primary-foreground shadow-lift transition hover:-translate-y-0.5">
               Empezar por la ruta inicial <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </Link>
-            <Link to="/guia/$id" params={{ id: "control" }} className="inline-flex items-center rounded-full border border-primary/30 px-7 py-3.5 font-medium text-primary transition hover:bg-card">
-              Mi bitácora
+            <Link to="/guia/$id" params={{ id: "indice" }} search={{}} className="inline-flex items-center rounded-full border border-primary/30 px-7 py-3.5 font-medium text-primary transition hover:bg-card">
+              Consultar la guía
             </Link>
           </div>
         </div>
@@ -45,54 +44,21 @@ function Home() {
       </section>
 
       <section aria-label="Herramientas personales" className="relative mx-auto max-w-6xl px-5 pb-8 sm:px-10">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <a href="/guia/control#agenda" className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
-            <h2 className="text-xl font-semibold text-primary">Mi agenda</h2>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Link to="/guia/$id" params={{id:"indice"}} search={{}} className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
+            <BookOpen className="mb-2 h-6 w-6 text-primary"/><h2 className="text-xl font-semibold text-primary">Guía de trámites</h2><p className="mt-1 text-sm text-muted-foreground">15 apartados · {pct}% de avance.</p>
+          </Link>
+          <Link to="/guia/$id" params={{id:"agenda"}} search={{}} className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
+            <CalendarDays className="mb-2 h-6 w-6 text-primary"/><h2 className="text-xl font-semibold text-primary">Mi agenda</h2>
             <p className="mt-1 text-sm text-muted-foreground">Calendario, citas y próximos pasos.</p>
-          </a>
-          <a href="/guia/control#bitacora" className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
-            <h2 className="text-xl font-semibold text-primary">Mis notas</h2>
+          </Link>
+          <Link to="/guia/$id" params={{id:"bitacora"}} search={{}} className="paper-card flex min-h-20 flex-col justify-center p-5 transition hover:shadow-lift">
+            <NotebookPen className="mb-2 h-6 w-6 text-primary"/><h2 className="text-xl font-semibold text-primary">Mis notas</h2>
             <p className="mt-1 text-sm text-muted-foreground">Folios, respuestas e historial de tus gestiones.</p>
-          </a>
+          </Link>
         </div>
       </section>
-      <section id="apartados" className="relative mx-auto max-w-6xl scroll-mt-36 px-5 pb-20 sm:px-10">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 className="text-3xl font-semibold text-primary sm:text-4xl">Los 15 apartados</h2>
-          <p className="hidden text-sm text-muted-foreground sm:block">Ve en orden o entra directo a lo que necesites.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {GUIDE.map((m, i) => {
-            const Icon = MODULE_ICONS[m.id];
-            const done = moduleDone(p, m);
-            const total = m.checks.length;
-            return (
-              <Link
-                key={m.id}
-                to="/guia/$id"
-                params={{ id: m.id }}
-                style={{ animationDelay: `${i * 40}ms` }}
-                className="group paper-card animate-rise flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-3xl italic font-light text-terracotta">{m.num}</span>
-                  {Icon && <Icon className="h-6 w-6 text-primary/60 transition group-hover:text-primary" strokeWidth={1.5} />}
-                </div>
-                <h3 className="mt-3 text-xl font-semibold text-primary">{m.title}</h3>
-                <p className="mt-1 font-display italic text-muted-foreground">{m.subtitle}</p>
-                {total > 0 && (
-                  <div className="mt-5 flex items-center gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-moss transition-all duration-700" style={{ width: `${(done / total) * 100}%` }} />
-                    </div>
-                    <span className="text-xs text-muted-foreground">{done}/{total}</span>
-                  </div>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+
     </div>
   );
 }
