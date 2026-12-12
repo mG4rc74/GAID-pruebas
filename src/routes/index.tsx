@@ -56,7 +56,7 @@ function Home() {
           </a>
         </div>
       </section>
-      <section className="relative mx-auto max-w-6xl px-5 pb-20 sm:px-10">
+      <section id="apartados" className="relative mx-auto max-w-6xl scroll-mt-36 px-5 pb-20 sm:px-10">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="text-3xl font-semibold text-primary sm:text-4xl">Los 15 apartados</h2>
           <p className="hidden text-sm text-muted-foreground sm:block">Ve en orden o entra directo a lo que necesites.</p>
