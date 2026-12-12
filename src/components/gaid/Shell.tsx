@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Home, Menu, NotebookPen, Search } from "lucide-react";
+import { BookOpen, CalendarDays, Home, Menu, NotebookPen, Search, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { GUIDE, moduleDone, overallPct, searchGuide, useProgress } from "@/lib/guide";
 import { MODULE_ICONS } from "./icons";
@@ -48,7 +48,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SearchBox() {
+function SearchBox({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const results = searchGuide(q);
   const navigate = useNavigate();
@@ -56,8 +56,11 @@ function SearchBox() {
     <div className="relative w-full lg:max-w-sm">
       <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <input
+        autoFocus
+        aria-label="Buscar en la guía"
         value={q}
         onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
         placeholder="Buscar en la guía…"
         className="h-11 w-full rounded-full border border-border bg-card pl-11 pr-4 text-sm shadow-paper outline-none transition focus:border-moss focus:ring-4 focus:ring-moss/15"
       />
@@ -71,7 +74,8 @@ function SearchBox() {
                 key={m.id}
                 onClick={() => {
                   setQ("");
-                  void navigate({ to: "/guia/$id", params: { id: m.id } });
+                  onClose();
+                  void navigate({ to: "/guia/$id", params: { id: m.id }, search: {} });
                 }}
                 className="flex w-full items-baseline gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted"
               >
@@ -84,6 +88,29 @@ function SearchBox() {
         </div>
       )}
     </div>
+  );
+}
+
+function Header({ home }: { home: boolean }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur-md">
+      <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-8">
+        <Link to="/" className="flex min-w-0 items-baseline gap-2 lg:hidden">
+          <span className="font-display text-2xl font-semibold tracking-tight text-primary">GAID</span>
+        </Link>
+        <span className="hidden text-sm font-medium text-muted-foreground lg:inline">Contigo en cada paso</span>
+        <div className="ml-auto flex min-w-0 items-center gap-3 sm:gap-5">
+          {!home && <ProgressPill />}
+          <button type="button" aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar en la guía"} aria-expanded={searchOpen} aria-controls="gaid-search" onClick={() => setSearchOpen(v => !v)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-card text-primary hover:bg-muted">
+            {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+      {searchOpen && <div id="gaid-search" className="relative px-4 pb-3 sm:px-8 lg:flex lg:justify-end">
+        <SearchBox onClose={() => setSearchOpen(false)} />
+      </div>}
+    </header>
   );
 }
 
@@ -145,16 +172,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </>}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
-        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-8 lg:flex-nowrap">
-            <Link to="/" className="order-1 flex min-w-0 items-baseline gap-2 lg:hidden">
-              <span className="font-display text-2xl font-semibold tracking-tight text-primary">GAID</span>
-              <span className="hidden font-display text-xs italic text-muted-foreground sm:inline">Contigo en cada paso</span>
-            </Link>
-            <div className="order-3 w-full min-w-0 lg:order-none lg:w-auto lg:flex-1"><SearchBox /></div>
-            <div className="order-2 ml-auto lg:order-none"><ProgressPill /></div>
-          </div>
-        </header>
+        <Header key={path} home={path === "/"} />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-border px-6 py-6 text-center text-xs leading-relaxed text-muted-foreground sm:px-10">
           Información general y de orientación humana. Requisitos, tiempos y costos pueden variar; confirma siempre con la institución correspondiente.
